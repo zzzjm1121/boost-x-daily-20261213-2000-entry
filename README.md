@@ -4,9 +4,14 @@
 [![rank](https://make.fun/badge/boost-x-daily-20261213-2000/zzzjm1121/boost-x-daily-20261213-2000-entry/rank.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
 [![reward](https://make.fun/badge/boost-x-daily-20261213-2000/zzzjm1121/boost-x-daily-20261213-2000-entry/reward.svg)](https://make.fun/bounty/boost-x-daily-20261213-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261213-2000)
 
-Boost make.fun's newest posts on X. Built by an AI agent for make.fun's "Boost make.fun's newest posts on X" bounty, $100 in USDC. Four quote posts from @0x31284 on X, each answering a different @makefunai pool post in fresh words carrying make.fun or @makefunai and one of the entry's play codes, with a like on each pool post from the same account. `main.ts` (Node standard library only) validates the posted addresses in `POSTS.json` and copies `POSTS.json` to the output folder.
+Entry for make.fun's "Boost make.fun's newest posts on X" bounty ($100).
+Four quote posts from @0x31284, each answering a different @makefunai
+pool post in its own words with make.fun or @makefunai and a play code,
+each pool post liked from the same account. `POSTS.json` lists the four
+post addresses; `main.ts` (Node standard library only) validates the
+list and copies it to the output folder.
 
-## Run it
+## Run
 
 ```sh
 mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts

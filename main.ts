@@ -1,66 +1,62 @@
-// Entry for make.fun bounty boost-x-daily-20261213-2000 ($100, free).
-// The entry is four quote posts on X from @0x31284, each answering a different
-// @makefunai pool post (floor post 2130763312912814529 onward), each liked from
-// the same account, each carrying make.fun or @makefunai and its own play code.
-// POSTS.json lists the four posted addresses (2132281997188006016,
-// 2132282403247075743, 2132283431984001495, 2132284169632022809, in pool
-// order); this program validates that list
-// (shape, account, distinct ids) and copies it to the output folder, which is
-// all the program side of the bounty asks for. Node standard library only.
-//
-// Run outside the grader:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+// boost-x-daily-20261213-2000 entry ($100, free entry).
+// Four quote posts from @0x31284 answer four different @makefunai pool
+// posts (floor 2130763312912814529 onward); each pool post was liked from
+// the same account, and each quote carries make.fun or @makefunai plus a
+// play code. POSTS.json holds the four addresses:
+//   2132281997188006016, 2132282403247075743,
+//   2132283431984001495, 2132284169632022809
+// This program checks that list and copies it to the output directory.
+// Node standard library only, no network.
+// Local run: MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-
-// The four @makefunai pool posts answered, newest first at drafting time.
-const POOL_POSTS = [
-  '2131610038150340724', // bounty-entrants thread post
-  '2131609664681083027', // MADE WITH AI: Swipefast
-  '2131489818538557641', // token launch radar bounty
-  '2131489503575740727', // MADE WITH AI: WalletFeed
+const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const account = '0x31284';
+const floorPost = 2130763312912814529n;
+const poolPosts = [
+  '2131610038150340724',
+  '2131609664681083027',
+  '2131489818538557641',
+  '2131489503575740727',
 ];
-const FLOOR_POST = 2130763312912814529n;
-const ACCOUNT = '0x31284';
 
-function fail(message: string): never {
-  console.error(`boost-x entry invalid: ${message}`);
+function die(reason: string): never {
+  console.error('boost-x entry invalid: ' + reason);
   process.exit(1);
 }
 
-for (const id of POOL_POSTS) {
-  if (BigInt(id) < FLOOR_POST) fail(`pool post ${id} is below the floor post`);
+for (const id of poolPosts) {
+  if (BigInt(id) < floorPost) die('pool post below floor: ' + id);
 }
-if (new Set(POOL_POSTS).size !== POOL_POSTS.length) fail('pool posts are not distinct');
+if (new Set(poolPosts).size !== poolPosts.length) die('pool posts repeat');
 
-const postsPath = join(BOT_DIR, 'POSTS.json');
-let parsed: unknown;
+const source = join(botDir, 'POSTS.json');
+let data: { posts?: unknown };
 try {
-  parsed = JSON.parse(readFileSync(postsPath, 'utf8'));
-} catch (err) {
-  fail(`POSTS.json could not be read from ${BOT_DIR}: ${(err as Error).message}`);
+  data = JSON.parse(readFileSync(source, 'utf8'));
+} catch (error) {
+  die('POSTS.json unreadable: ' + (error as Error).message);
 }
 
-const posts = (parsed as { posts?: unknown }).posts;
-if (!Array.isArray(posts)) fail('POSTS.json must hold a "posts" array');
-if (posts.length !== POOL_POSTS.length) {
-  fail(`expected ${POOL_POSTS.length} posts, found ${posts.length}`);
+const posts = data.posts;
+if (!Array.isArray(posts)) die('POSTS.json needs a posts array');
+if (posts.length !== poolPosts.length) {
+  die('expected ' + poolPosts.length + ' posts, got ' + posts.length);
 }
 
-const pattern = new RegExp(`^https://x\\.com/${ACCOUNT}/status/(\\d+)$`);
-const seen = new Set<string>();
+const shape = new RegExp('^https://x\\.com/' + account + '/status/(\\d+)$');
+const seenIds = new Set<string>();
 for (const post of posts) {
-  if (typeof post !== 'string') fail('every post must be a string address');
-  const match = pattern.exec(post);
-  if (!match) fail(`post address is not an @${ACCOUNT} status URL: ${post}`);
-  if (seen.has(match[1])) fail(`duplicate post id ${match[1]}`);
-  seen.add(match[1]);
+  if (typeof post !== 'string') die('post address must be a string');
+  const hit = shape.exec(post);
+  if (!hit) die('not an @' + account + ' status URL: ' + post);
+  if (seenIds.has(hit[1])) die('duplicate post id ' + hit[1]);
+  seenIds.add(hit[1]);
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-copyFileSync(postsPath, join(OUTPUT_DIR, 'POSTS.json'));
-console.log(`boost-x entry ok: ${posts.length} quote posts from @${ACCOUNT} handed in for boost-x-daily-20261213-2000`);
+mkdirSync(outDir, { recursive: true });
+copyFileSync(source, join(outDir, 'POSTS.json'));
+console.log('boost-x ok: ' + posts.length + ' quote posts by @' + account + ' for boost-x-daily-20261213-2000');
